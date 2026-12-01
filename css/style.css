@@ -574,8 +574,8 @@ a.carte::after {
 .chantiers .section-titre { margin-bottom: 36px; }
 .chantiers-grid {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  grid-template-rows: 230px 230px;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: 210px;
   gap: 10px;
 }
 .chantier {
@@ -585,7 +585,8 @@ a.carte::after {
   border-radius: var(--radius);
   background: var(--pierre);
 }
-.chantier:first-child { grid-row: span 2; }
+.chantier:first-child { grid-column: span 2; grid-row: span 2; }
+.chantier:last-child { grid-column: span 2; }
 .chantier img {
   width: 100%;
   height: 100%;
@@ -1404,8 +1405,7 @@ body.theme-bleu .service-liste li::before {
 
   .intro-grid, .service-layout { gap: 48px; }
   .signes-grid { grid-template-columns: repeat(2, 1fr); }
-  .chantiers-grid { grid-template-columns: 1fr 1fr; grid-template-rows: 280px 170px 170px; }
-  .chantier:first-child { grid-row: auto; grid-column: span 2; }
+  .chantiers-grid { grid-template-columns: 1fr 1fr; grid-auto-rows: 170px; }
   .footer-inner { gap: 36px; }
   .form-info { position: static; }
   .service-layout.inverse { direction: ltr; }
@@ -1430,7 +1430,7 @@ body.theme-bleu .service-liste li::before {
   .container { padding: 0 20px; }
   .hero-actions { flex-direction: column; align-items: stretch; }
   .signes-grid { grid-template-columns: 1fr; }
-  .chantiers-grid { grid-template-rows: 220px 130px 130px; }
+  .chantiers-grid { grid-auto-rows: 130px; }
   .barre-appel p { font-size: .94rem; }
   .form-card { padding: 0 22px 28px; }
   .form-card-entete {
