@@ -38,6 +38,20 @@ const ECHEANCES = {
   flexible: "Date flexible",
 };
 
+const POSTES = {
+  operateur: "Opérateur de machinerie",
+  journalier: "Journalier / manœuvre",
+  chauffeur: "Chauffeur classe 1 ou 3",
+  autre: "Autre",
+};
+
+const PERMIS = {
+  "classe-5": "Classe 5",
+  "classe-3": "Classe 3",
+  "classe-1": "Classe 1",
+  aucun: "Aucun permis",
+};
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -128,6 +142,11 @@ async function handleSoumission(request, env, entetesCors) {
     return repondre({ ok: true, accepted: false });
   }
 
+  // Les candidatures de la page Carrière passent par la même route.
+  if (nettoyer(donnees.type, 20) === "carriere") {
+    return envoyerCandidature(donnees, env, repondre);
+  }
+
   const erreur = validerSoumission(soumission);
   if (erreur) {
     return repondre({ ok: false, error: erreur }, 400);
@@ -192,6 +211,152 @@ async function handleSoumission(request, env, entetesCors) {
       ? env.GOOGLE_ADS_CONVERSION_TARGET
       : null,
   });
+}
+
+async function envoyerCandidature(donnees, env, repondre) {
+  const candidature = {
+    prenom: nettoyer(donnees.prenom, 80),
+    nom: nettoyer(donnees.nom, 80),
+    telephone: nettoyer(donnees.telephone, 30),
+    courriel: nettoyer(donnees.courriel, 254).toLowerCase(),
+    ville: nettoyer(donnees.ville, 80),
+    poste: nettoyer(donnees.poste, 40),
+    permis: nettoyer(donnees.permis, 40),
+    experience: nettoyerDescription(donnees.experience, 3_000),
+    submissionId: nettoyer(donnees.submissionId, 36),
+  };
+
+  const erreur = validerCandidature(candidature);
+  if (erreur) {
+    return repondre({ ok: false, error: erreur }, 400);
+  }
+
+  const destinataires = extraireDestinataires(env.RESEND_TO_EMAIL);
+  if (!env.RESEND_API_KEY || !env.RESEND_FROM_EMAIL || destinataires.length === 0) {
+    return repondre(
+      { ok: false, error: "Le service de courriel est temporairement indisponible." },
+      503,
+    );
+  }
+
+  const nomComplet =
+    [candidature.prenom, candidature.nom].filter(Boolean).join(" ") || "Nom non précisé";
+  const poste = POSTES[candidature.poste] || "Non précisé";
+  const lignes = [
+    ["Nom", nomComplet],
+    ["Téléphone", candidature.telephone],
+    ["Courriel", candidature.courriel || "Non précisé"],
+    ["Ville", candidature.ville || "Non précisée"],
+    ["Poste visé", poste],
+    ["Permis de conduire", PERMIS[candidature.permis] || "Non précisé"],
+  ];
+
+  const texte = [
+    "Nouvelle candidature — page Carrière",
+    "",
+    ...lignes.map(([titre, valeur]) => `${titre} : ${valeur}`),
+    "",
+    "Expérience :",
+    candidature.experience || "Non précisée",
+    "",
+    `Référence : ${candidature.submissionId}`,
+  ].join("\n");
+
+  const html = `<!doctype html>
+<html lang="fr">
+  <body style="margin:0;padding:24px 16px;background:#f8fafc;font-family:Arial,sans-serif;color:#334155;">
+    <div style="max-width:640px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:10px;padding:28px;">
+      <h1 style="margin:0 0 20px;color:#1e3a2f;font-size:22px;">Nouvelle candidature</h1>
+      <table role="presentation" style="width:100%;border-collapse:collapse;margin-bottom:24px;">${lignes
+        .map(
+          ([titre, valeur]) => `
+        <tr>
+          <td style="padding:10px 14px;color:#64748b;font-size:13px;border-bottom:1px solid #e2e8f0;">${echapperHtml(titre)}</td>
+          <td style="padding:10px 14px;color:#0f1f1a;font-size:15px;font-weight:600;border-bottom:1px solid #e2e8f0;">${echapperHtml(valeur)}</td>
+        </tr>`,
+        )
+        .join("")}</table>
+      <h2 style="margin:0 0 8px;color:#1e3a2f;font-size:17px;">Expérience</h2>
+      <p style="margin:0;padding:16px;background:#f8fafc;border-left:3px solid #9a4a1c;white-space:pre-wrap;line-height:1.6;">${echapperHtml(candidature.experience || "Non précisée")}</p>
+      <p style="margin:24px 0 0;color:#94a3b8;font-size:12px;">Référence : ${echapperHtml(candidature.submissionId)}</p>
+    </div>
+  </body>
+</html>`;
+
+  let reponseResend;
+  try {
+    reponseResend = await fetch(RESEND_API_URL, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        "Content-Type": "application/json",
+        "Idempotency-Key": `candidature-${candidature.submissionId}`,
+      },
+      body: JSON.stringify({
+        from: env.RESEND_FROM_EMAIL,
+        to: destinataires,
+        ...(candidature.courriel ? { reply_to: candidature.courriel } : {}),
+        subject: `Candidature — ${nomComplet} (${poste})`,
+        text: texte,
+        html,
+      }),
+    });
+  } catch {
+    return repondre(
+      { ok: false, error: "Impossible d'envoyer la candidature pour le moment." },
+      502,
+    );
+  }
+
+  if (!reponseResend.ok) {
+    return repondre(
+      { ok: false, error: "Impossible d'envoyer la candidature pour le moment." },
+      502,
+    );
+  }
+
+  // Une candidature n'est pas un client : aucune conversion Google Ads.
+  return repondre({
+    ok: true,
+    accepted: true,
+    submissionId: candidature.submissionId,
+    conversionTarget: null,
+  });
+}
+
+function validerCandidature(candidature) {
+  if (!candidature.telephone) {
+    return "Veuillez indiquer votre numéro de téléphone.";
+  }
+
+  if (candidature.telephone.replace(/\D/g, "").length < 10) {
+    return "Le numéro de téléphone est invalide.";
+  }
+
+  if (
+    candidature.courriel &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(candidature.courriel)
+  ) {
+    return "L'adresse courriel est invalide.";
+  }
+
+  if (candidature.poste && !POSTES[candidature.poste]) {
+    return "Le poste sélectionné est invalide.";
+  }
+
+  if (candidature.permis && !PERMIS[candidature.permis]) {
+    return "Le permis sélectionné est invalide.";
+  }
+
+  if (
+    !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+      candidature.submissionId,
+    )
+  ) {
+    return "Identifiant de demande invalide.";
+  }
+
+  return null;
 }
 
 function extraireDestinataires(valeur) {

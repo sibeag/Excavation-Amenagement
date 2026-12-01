@@ -72,7 +72,8 @@ async function envoyerSoumission(event) {
     }
 
     afficherMessage(
-      "Votre demande a bien été envoyée. Notre équipe vous contactera dans les 24 heures.",
+      formulaire.dataset.messageSucces ||
+        "Votre demande a bien été envoyée. Notre équipe vous contactera dans les 24 heures.",
       "succes",
     );
 

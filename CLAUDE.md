@@ -24,6 +24,7 @@ Static website (HTML/CSS/JS — no build tools, no framework) for **Espace SB**,
 | `deneigement.html` | Snow removal service page (blue theme via `body.theme-bleu`) |
 | `transport.html` | Transport page — bulk materials, heavy equipment/machinery and parts hauling (don't mention the specific truck/trailer on the page, per client); same 3-card layout as Déneigement, default theme |
 | `soumission.html` | Custom quote request form |
+| `carriere.html` | Careers page — 3 job cards (opérateur, journalier, chauffeur classe 1 ou 3) and an application form posting to `/api/soumission` with `type=carriere` (no Google Ads conversion) |
 | `css/style.css` | Single stylesheet shared by all main-site pages above |
 | `js/soumission.js` | Form validation, submission state, and Google Ads conversion event |
 | `functions/api/soumission.js` | Cloudflare Pages route for the quote API |

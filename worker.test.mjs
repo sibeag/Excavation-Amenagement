@@ -280,3 +280,38 @@ test("ne retourne aucune conversion lorsque Resend échoue", async (t) => {
   });
   assert.equal("conversionTarget" in resultat, false);
 });
+
+test("envoie une candidature sans conversion Google Ads", async (t) => {
+  const fetchOriginal = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = fetchOriginal;
+  });
+
+  let optionsResend;
+  globalThis.fetch = async (_requete, options) => {
+    optionsResend = options;
+    return Response.json({ id: "email_789" });
+  };
+
+  const reponse = await worker.fetch(
+    creerRequete({
+      type: "carriere",
+      prenom: "Marc",
+      telephone: "450-555-0000",
+      poste: "operateur",
+      permis: "classe-3",
+      experience: "5 ans sur pelle.",
+      siteweb: "",
+      submissionId: SOUMISSION_VALIDE.submissionId,
+    }),
+    ENV,
+  );
+  const resultat = await reponse.json();
+  const courriel = JSON.parse(optionsResend.body);
+
+  assert.equal(reponse.status, 200);
+  assert.equal(resultat.accepted, true);
+  assert.equal(resultat.conversionTarget, null);
+  assert.match(courriel.subject, /Candidature — Marc \(Opérateur de machinerie\)/);
+  assert.match(courriel.text, /Permis de conduire : Classe 3/);
+});
