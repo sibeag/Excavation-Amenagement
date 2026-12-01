@@ -287,7 +287,7 @@ nav::before {
     url('../images/excavation.jpg') center / cover no-repeat,
     var(--ardoise);
   color: var(--blanc);
-  padding: 140px 28px 150px;
+  padding: 64px 28px 72px;
   position: relative;
   overflow: hidden;
   border-bottom: 6px solid var(--accent);
@@ -306,14 +306,14 @@ nav::before {
   padding: 2px 0 2px 14px;
   font-size: .88rem;
   font-weight: 600;
-  margin-bottom: 26px;
+  margin-bottom: 18px;
   letter-spacing: 1.2px;
   text-transform: uppercase;
   max-width: 640px;
 }
 
 .hero h1 {
-  font-size: clamp(2.8rem, 7vw, 5.4rem);
+  font-size: clamp(2.6rem, 5.6vw, 4.5rem);
   font-weight: 800;
   line-height: .98;
   margin-bottom: 40px;
@@ -332,7 +332,7 @@ nav::before {
   font-size: 1.2rem;
   line-height: 1.6;
   max-width: 600px;
-  margin-bottom: 36px;
+  margin-bottom: 18px;
 }
 
 /* Barre d'appel (soumission gratuite + téléphone) */
@@ -376,6 +376,12 @@ nav::before {
 .barre-appel-foncee .barre-appel-lien { color: var(--accent-clair); }
 
 /* Secteurs desservis (accueil) */
+.hero-secteurs {
+  margin-bottom: 30px;
+  padding-left: 14px;
+  border-left: 4px solid var(--accent-clair);
+  color: rgba(255,255,255,.88);
+}
 .secteurs {
   background: var(--ardoise);
   color: rgba(255,255,255,.85);
@@ -1408,7 +1414,8 @@ body.theme-bleu .service-liste li::before {
   .footer-bottom { flex-direction: column; text-align: center; }
 
   .section, .service-bloc { padding: 72px 0; }
-  .hero { padding: 96px 24px 104px; }
+  .hero { padding: 64px 24px 40px; }
+  .hero-secteurs { margin-bottom: 24px; }
   .page-hero { padding: 72px 24px 76px; }
   .cta-banner { padding: 64px 24px; }
   .cta-banner::before { display: none; }
