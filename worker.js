@@ -144,17 +144,19 @@ async function handleSoumission(request, env, entetesCors) {
     );
   }
 
-  const ville = VILLES[soumission.ville];
+  const ville = VILLES[soumission.ville] || "Non précisée";
+  const nomComplet =
+    [soumission.prenom, soumission.nom].filter(Boolean).join(" ") || "Nom non précisé";
   const service = SERVICES[soumission.service] || "Non précisé";
   const echeance = ECHEANCES[soumission.echeance] || "Non précisée";
 
   const courriel = {
     from: env.RESEND_FROM_EMAIL,
     to: destinataires,
-    reply_to: soumission.courriel,
-    subject: `Nouvelle soumission — ${soumission.prenom} ${soumission.nom} (${ville})`,
-    text: creerVersionTexte(soumission, { ville, service, echeance }),
-    html: creerVersionHtml(soumission, { ville, service, echeance }),
+    ...(soumission.courriel ? { reply_to: soumission.courriel } : {}),
+    subject: `Nouvelle soumission — ${nomComplet} (${soumission.telephone})`,
+    text: creerVersionTexte(soumission, { nomComplet, ville, service, echeance }),
+    html: creerVersionHtml(soumission, { nomComplet, ville, service, echeance }),
   };
 
   let reponseResend;
@@ -244,20 +246,15 @@ function estHoteLocal(hote) {
 }
 
 function validerSoumission(soumission) {
-  const requis = [
-    ["prenom", "Veuillez indiquer votre prénom."],
-    ["nom", "Veuillez indiquer votre nom."],
-    ["telephone", "Veuillez indiquer votre numéro de téléphone."],
-    ["courriel", "Veuillez indiquer votre adresse courriel."],
-    ["ville", "Veuillez sélectionner votre ville."],
-    ["adresse", "Veuillez indiquer l'adresse des travaux."],
-  ];
-
-  for (const [champ, message] of requis) {
-    if (!soumission[champ]) return message;
+  // Seul le téléphone est obligatoire; les autres champs sont facultatifs.
+  if (!soumission.telephone) {
+    return "Veuillez indiquer votre numéro de téléphone.";
   }
 
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(soumission.courriel)) {
+  if (
+    soumission.courriel &&
+    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(soumission.courriel)
+  ) {
     return "L'adresse courriel est invalide.";
   }
 
@@ -265,7 +262,7 @@ function validerSoumission(soumission) {
     return "Le numéro de téléphone est invalide.";
   }
 
-  if (!VILLES[soumission.ville]) {
+  if (soumission.ville && !VILLES[soumission.ville]) {
     return "La ville sélectionnée est invalide.";
   }
 
@@ -309,11 +306,11 @@ function creerVersionTexte(soumission, libelles) {
   return [
     "Nouvelle demande de soumission — Espace SB",
     "",
-    `Nom : ${soumission.prenom} ${soumission.nom}`,
+    `Nom : ${libelles.nomComplet}`,
     `Téléphone : ${soumission.telephone}`,
-    `Courriel : ${soumission.courriel}`,
+    `Courriel : ${soumission.courriel || "Non précisé"}`,
     `Ville : ${libelles.ville}`,
-    `Adresse des travaux : ${soumission.adresse}`,
+    `Adresse des travaux : ${soumission.adresse || "Non précisée"}`,
     `Service : ${libelles.service}`,
     `Échéance souhaitée : ${libelles.echeance}`,
     "",
@@ -326,11 +323,11 @@ function creerVersionTexte(soumission, libelles) {
 
 function creerVersionHtml(soumission, libelles) {
   const lignes = [
-    ["Nom", `${soumission.prenom} ${soumission.nom}`],
+    ["Nom", libelles.nomComplet],
     ["Téléphone", soumission.telephone],
-    ["Courriel", soumission.courriel],
+    ["Courriel", soumission.courriel || "Non précisé"],
     ["Ville", libelles.ville],
-    ["Adresse des travaux", soumission.adresse],
+    ["Adresse des travaux", soumission.adresse || "Non précisée"],
     ["Service", libelles.service],
     ["Échéance souhaitée", libelles.echeance],
   ]

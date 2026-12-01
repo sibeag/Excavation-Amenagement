@@ -107,7 +107,7 @@
           <div class="form-card-entete">
             <p class="form-kicker">Votre projet</p>
             <h2>Décrivez-nous votre projet</h2>
-            <p>Les champs marqués d’un astérisque sont requis.</p>
+            <p>Seul le numéro de téléphone est obligatoire. Le reste nous aide à préparer l’appel.</p>
           </div>
 
           <form
@@ -124,12 +124,12 @@
 
               <div class="form-row">
                 <div class="form-groupe">
-                  <label for="prenom">Prénom <span class="requis" aria-hidden="true">*</span></label>
-                  <input type="text" id="prenom" name="prenom" autocomplete="given-name" maxlength="80" placeholder="Jean" required />
+                  <label for="prenom">Prénom</label>
+                  <input type="text" id="prenom" name="prenom" autocomplete="given-name" maxlength="80" placeholder="Jean" />
                 </div>
                 <div class="form-groupe">
-                  <label for="nom">Nom <span class="requis" aria-hidden="true">*</span></label>
-                  <input type="text" id="nom" name="nom" autocomplete="family-name" maxlength="80" placeholder="Tremblay" required />
+                  <label for="nom">Nom</label>
+                  <input type="text" id="nom" name="nom" autocomplete="family-name" maxlength="80" placeholder="Tremblay" />
                 </div>
               </div>
 
@@ -139,8 +139,8 @@
                   <input type="tel" id="telephone" name="telephone" autocomplete="tel" inputmode="tel" maxlength="30" placeholder="514-555-1234" required />
                 </div>
                 <div class="form-groupe">
-                  <label for="courriel">Courriel <span class="requis" aria-hidden="true">*</span></label>
-                  <input type="email" id="courriel" name="courriel" autocomplete="email" inputmode="email" maxlength="254" placeholder="jean@exemple.com" required />
+                  <label for="courriel">Courriel</label>
+                  <input type="email" id="courriel" name="courriel" autocomplete="email" inputmode="email" maxlength="254" placeholder="jean@exemple.com" />
                 </div>
               </div>
             </fieldset>
@@ -152,9 +152,9 @@
               </legend>
 
               <div class="form-groupe">
-                <label for="ville">Ville / Municipalité <span class="requis" aria-hidden="true">*</span></label>
-                <select id="ville" name="ville" autocomplete="address-level2" required>
-                  <option value="" disabled selected>Sélectionnez votre ville</option>
+                <label for="ville">Ville / Municipalité</label>
+                <select id="ville" name="ville" autocomplete="address-level2">
+                  <option value="" selected>Sélectionnez votre ville</option>
                   <option value="bromont">Bromont</option>
                   <option value="granby">Granby</option>
                   <option value="sutton">Sutton</option>
@@ -170,8 +170,8 @@
               </div>
 
               <div class="form-groupe">
-                <label for="adresse">Adresse des travaux <span class="requis" aria-hidden="true">*</span></label>
-                <input type="text" id="adresse" name="adresse" autocomplete="street-address" maxlength="180" placeholder="123, rue des Érables" required />
+                <label for="adresse">Adresse des travaux</label>
+                <input type="text" id="adresse" name="adresse" autocomplete="street-address" maxlength="180" placeholder="123, rue des Érables" />
               </div>
             </fieldset>
 
@@ -183,7 +183,7 @@
 
               <div class="form-row">
                 <div class="form-groupe">
-                  <label for="service">Type de service <span class="facultatif">Facultatif</span></label>
+                  <label for="service">Type de service</label>
                   <select id="service" name="service">
                     <option value="" selected>Sélectionnez un service</option>
                     <option value="excavation">Excavation / Terrassement</option>
@@ -201,7 +201,7 @@
                 </div>
 
                 <div class="form-groupe">
-                  <label for="echeance">Échéance souhaitée <span class="facultatif">Facultatif</span></label>
+                  <label for="echeance">Échéance souhaitée</label>
                   <select id="echeance" name="echeance">
                     <option value="" selected>Sélectionnez une échéance</option>
                     <option value="urgent">Le plus tôt possible</option>
@@ -215,7 +215,7 @@
               </div>
 
               <div class="form-groupe">
-                <label for="description">Description du projet <span class="facultatif">Facultatif</span></label>
+                <label for="description">Description du projet</label>
                 <textarea
                   id="description"
                   name="description"

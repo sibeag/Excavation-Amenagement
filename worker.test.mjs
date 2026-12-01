@@ -95,11 +95,40 @@ test("envoie une soumission valide à Resend et retourne la conversion", async (
   assert.equal(optionsResend.headers.Authorization, "Bearer re_test_key");
   assert.deepEqual(courriel.to, ["p@example.com", "simon@example.com"]);
   assert.equal(courriel.reply_to, "jean@example.com");
-  assert.match(courriel.subject, /Jean Tremblay \(Bromont\)/);
+  assert.match(courriel.subject, /Jean Tremblay \(514-555-1234\)/);
   assert.match(courriel.html, /Nivellement du terrain arrière/);
 });
 
-test("refuse une soumission incomplète avant tout appel à Resend", async (t) => {
+test("accepte une soumission avec seulement le téléphone", async (t) => {
+  const fetchOriginal = globalThis.fetch;
+  t.after(() => {
+    globalThis.fetch = fetchOriginal;
+  });
+
+  let optionsResend;
+  globalThis.fetch = async (_requete, options) => {
+    optionsResend = options;
+    return Response.json({ id: "email_456" });
+  };
+
+  const reponse = await worker.fetch(
+    creerRequete({
+      telephone: "514-555-1234",
+      siteweb: "",
+      submissionId: SOUMISSION_VALIDE.submissionId,
+    }),
+    ENV,
+  );
+  const courriel = JSON.parse(optionsResend.body);
+
+  assert.equal(reponse.status, 200);
+  assert.equal((await reponse.json()).accepted, true);
+  assert.equal(courriel.reply_to, undefined);
+  assert.match(courriel.subject, /Nom non précisé \(514-555-1234\)/);
+  assert.match(courriel.text, /Ville : Non précisée/);
+});
+
+test("refuse une soumission sans téléphone avant tout appel à Resend", async (t) => {
   const fetchOriginal = globalThis.fetch;
   t.after(() => {
     globalThis.fetch = fetchOriginal;
@@ -112,7 +141,7 @@ test("refuse une soumission incomplète avant tout appel à Resend", async (t) =
   };
 
   const reponse = await worker.fetch(
-    creerRequete({ ...SOUMISSION_VALIDE, courriel: "" }),
+    creerRequete({ ...SOUMISSION_VALIDE, telephone: "" }),
     ENV,
   );
   const resultat = await reponse.json();
